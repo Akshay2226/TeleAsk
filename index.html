@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>TeleAsk — Telegram Q&A</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232ea6ff'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='white' font-family='sans-serif'%3E%3F%3C/text%3E%3C/svg%3E" />
+  <title>TeleAsk — Telegram Q&amp;A</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -14,20 +15,14 @@
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #2ea6ff;
-      --accent-dark: #1d8fe1;
-      --green: #22c55e;
       --green-bg: rgba(34, 197, 94, 0.15);
       --orange: #f59e0b;
       --orange-bg: rgba(245, 158, 11, 0.16);
-      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --red-text: #fca5a5;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
@@ -38,18 +33,13 @@
       overflow-x: hidden;
     }
 
-    .app {
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 12px 14px calc(92px + env(safe-area-inset-bottom));
-    }
+    .app { max-width: 640px; margin: 0 auto; padding: 12px 14px calc(92px + env(safe-area-inset-bottom)); }
 
-    /* Header */
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       padding: 4px 0 12px;
       position: sticky;
       top: 0;
@@ -58,17 +48,12 @@
       z-index: 20;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
 
     .logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
       background: linear-gradient(135deg, #38bdf8, #1d8fe1);
       display: grid;
       place-items: center;
@@ -76,41 +61,28 @@
       box-shadow: 0 4px 12px rgba(46, 166, 255, 0.3);
     }
 
-    .brand-text h1 {
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-    }
+    .brand-text { min-width: 0; overflow: hidden; }
+    .brand-text h1 { font-size: 16.5px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-text span { font-size: 11px; color: var(--muted); display: block; white-space: nowrap; }
 
-    .brand-text span {
-      font-size: 11px;
-      color: var(--muted);
-      display: block;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .karma-pill {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       background: var(--orange-bg);
       color: #fbbf24;
       border: 1px solid rgba(245, 158, 11, 0.28);
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
     }
 
     .icon-btn {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -118,33 +90,18 @@
       display: grid;
       place-items: center;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
     }
 
-    .icon-btn:active {
-      transform: scale(0.95);
-    }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn:disabled { opacity: 0.55; cursor: default; }
+    .avatar-btn { background: #1e3a5f; color: #93c5fd; border-color: rgba(147, 197, 253, 0.3); }
 
-    .avatar-btn {
-      background: #1e3a5f;
-      color: #93c5fd;
-      border-color: rgba(147, 197, 253, 0.3);
-    }
-
-    /* Search */
-    .search-wrap {
-      display: none;
-      margin-bottom: 10px;
-    }
-
-    .search-wrap.open {
-      display: flex;
-      gap: 8px;
-    }
-
+    .search-wrap { display: none; margin-bottom: 10px; }
+    .search-wrap.open { display: flex; }
     .search-input {
-      flex: 1;
+      width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -153,24 +110,10 @@
       font-size: 14px;
       outline: none;
     }
+    .search-input:focus { border-color: var(--accent); }
 
-    .search-input:focus {
-      border-color: var(--accent);
-    }
-
-    /* Topics */
-    .topics {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 4px 0 10px;
-      scrollbar-width: none;
-    }
-
-    .topics::-webkit-scrollbar {
-      display: none;
-    }
-
+    .topics { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none; }
+    .topics::-webkit-scrollbar { display: none; }
     .topic-pill {
       white-space: nowrap;
       border: 1px solid var(--border);
@@ -181,16 +124,9 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
     }
+    .topic-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-    .topic-pill.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    /* Sort bar */
     .sort-bar {
       display: flex;
       align-items: center;
@@ -202,42 +138,12 @@
       border-radius: 12px;
       margin-bottom: 12px;
     }
+    .sort-tabs { display: flex; gap: 4px; }
+    .sort-btn { border: none; background: transparent; color: var(--muted); padding: 6px 9px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .sort-btn.active { background: var(--surface-2); color: var(--text); }
+    .count-label { font-size: 12px; color: var(--muted); padding-right: 4px; white-space: nowrap; }
 
-    .sort-tabs {
-      display: flex;
-      gap: 4px;
-    }
-
-    .sort-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .sort-btn.active {
-      background: var(--surface-2);
-      color: var(--text);
-    }
-
-    .count-label {
-      font-size: 12px;
-      color: var(--muted);
-      padding-right: 4px;
-      white-space: nowrap;
-    }
-
-    /* Post Cards */
-    .feed {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
+    .feed { display: flex; flex-direction: column; gap: 12px; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -246,130 +152,29 @@
       cursor: pointer;
       transition: border-color 0.15s;
     }
+    .card:hover { border-color: rgba(46, 166, 255, 0.38); }
+    .card-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 7px; flex-wrap: wrap; }
+    .tag { color: #38bdf8; font-weight: 700; }
+    .author { color: var(--muted); }
+    .time { color: #64748b; margin-left: auto; }
+    .card-title { font-size: 15.5px; font-weight: 700; margin-bottom: 5px; line-height: 1.35; word-break: break-word; }
+    .card-body { font-size: 13.5px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 11px; word-break: break-word; }
+    .card-footer { display: flex; align-items: center; gap: 8px; }
 
-    .card:hover {
-      border-color: rgba(46, 166, 255, 0.38);
-    }
+    .vote-pill { display: inline-flex; align-items: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .vote-btn { border: none; background: transparent; color: var(--muted); padding: 5px 10px; font-size: 13px; font-weight: 700; cursor: pointer; line-height: 1; }
+    .vote-btn.up.active { color: var(--orange); }
+    .vote-btn.down.active { color: var(--accent); }
+    .vote-score { font-size: 12.5px; font-weight: 700; min-width: 22px; text-align: center; }
 
-    .card-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
+    .solved-badge { display: inline-flex; align-items: center; gap: 4px; background: var(--green-bg); color: #4ade80; padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .reply-pill { display: inline-flex; align-items: center; gap: 5px; background: var(--surface-2); color: var(--muted); padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; margin-left: auto; }
 
-    .tag {
-      color: #38bdf8;
-      font-weight: 700;
-    }
+    .empty { text-align: center; padding: 38px 18px; color: var(--muted); background: var(--surface); border: 1px dashed var(--border); border-radius: 16px; font-size: 14px; }
+    .error-box { background: var(--red-bg); color: var(--red-text); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 12px; padding: 12px; font-size: 13px; text-align: center; }
+    .form-error { background: var(--red-bg); color: var(--red-text); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; margin-top: 10px; display: none; }
+    .form-error.show { display: block; }
 
-    .author {
-      color: var(--muted);
-    }
-
-    .time {
-      color: #64748b;
-      margin-left: auto;
-    }
-
-    .card-title {
-      font-size: 15.5px;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 6px;
-      line-height: 1.35;
-    }
-
-    .card-body {
-      font-size: 13.5px;
-      color: var(--muted);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      margin-bottom: 12px;
-    }
-
-    .card-footer {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .vote-pill {
-      display: inline-flex;
-      align-items: center;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .vote-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 5px 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      line-height: 1;
-    }
-
-    .vote-btn.up.active {
-      color: var(--orange);
-    }
-
-    .vote-btn.down.active {
-      color: var(--accent);
-    }
-
-    .vote-score {
-      font-size: 12.5px;
-      font-weight: 700;
-      min-width: 20px;
-      text-align: center;
-      color: var(--text);
-    }
-
-    .solved-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--green-bg);
-      color: #4ade80;
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-    }
-
-    .reply-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: var(--surface-2);
-      color: var(--muted);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      margin-left: auto;
-    }
-
-    .empty {
-      text-align: center;
-      padding: 44px 20px;
-      color: var(--muted);
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: 16px;
-      font-size: 14px;
-    }
-
-    /* Floating Ask button */
     .fab {
       position: fixed;
       right: max(18px, calc(50% - 302px));
@@ -388,12 +193,27 @@
       cursor: pointer;
       z-index: 30;
     }
+    .fab:active { transform: scale(0.96); }
 
-    .fab:active {
-      transform: scale(0.96);
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(80px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      z-index: 60;
+      display: none;
+      max-width: calc(100% - 32px);
+      text-align: center;
     }
+    .toast.show { display: block; }
 
-    /* Modals */
     .overlay {
       position: fixed;
       inset: 0;
@@ -404,10 +224,7 @@
       justify-content: center;
       z-index: 50;
     }
-
-    .overlay.open {
-      display: flex;
-    }
+    .overlay.open { display: flex; }
 
     .sheet {
       width: 100%;
@@ -419,40 +236,11 @@
       padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
       overflow-y: auto;
     }
+    .sheet-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .sheet-header h2 { font-size: 16.5px; font-weight: 700; }
+    .close-btn { width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 16px; cursor: pointer; }
 
-    .sheet-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .sheet-header h2 {
-      font-size: 16.5px;
-      font-weight: 700;
-    }
-
-    .close-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    label.field-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 5px;
-      margin-top: 12px;
-    }
-
+    label.field-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 12px 0 5px; }
     input.field, select.field, textarea.field {
       width: 100%;
       background: var(--surface);
@@ -464,128 +252,27 @@
       font-family: inherit;
       outline: none;
     }
+    input.field:focus, select.field:focus, textarea.field:focus { border-color: var(--accent); }
+    textarea.field { min-height: 90px; resize: vertical; }
 
-    input.field:focus, select.field:focus, textarea.field:focus {
-      border-color: var(--accent);
-    }
+    .btn-row { display: flex; gap: 10px; margin-top: 14px; }
+    .btn { flex: 1; padding: 11px 14px; border-radius: 12px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn:disabled { opacity: 0.6; cursor: default; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
 
-    textarea.field {
-      min-height: 92px;
-      resize: vertical;
-    }
+    .thread-body { font-size: 14px; color: #cbd5e1; margin: 8px 0 14px; white-space: pre-wrap; word-break: break-word; }
+    .answers-title { font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 16px 0 8px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .answer-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; }
+    .answer-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 4px; gap: 8px; }
+    .answer-text { font-size: 13.5px; white-space: pre-wrap; word-break: break-word; }
 
-    .btn-row {
-      display: flex;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    .btn {
-      flex: 1;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: none;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-    }
-
-    /* Thread */
-    .thread-body {
-      font-size: 14px;
-      color: #cbd5e1;
-      margin: 8px 0 14px;
-      white-space: pre-wrap;
-    }
-
-    .answers-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
-      margin: 16px 0 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .answer-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-      margin-bottom: 8px;
-    }
-
-    .answer-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .answer-text {
-      font-size: 13.5px;
-      color: var(--text);
-      white-space: pre-wrap;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 12px 0;
-    }
-
-    .stat-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 8px;
-      text-align: center;
-    }
-
-    .stat-num {
-      font-size: 19px;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .stat-lbl {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .note {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 8px;
-      line-height: 1.4;
-    }
-
-    .inline-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 8px; text-align: center; }
+    .stat-num { font-size: 19px; font-weight: 800; }
+    .stat-lbl { font-size: 11px; color: var(--muted); }
+    .note { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+    .inline-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
   </style>
 </head>
 <body>
@@ -593,7 +280,7 @@
     <header class="header">
       <div class="brand">
         <div class="logo" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
             <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
             <line x1="12" y1="17" x2="12.01" y2="17"></line>
@@ -601,19 +288,20 @@
         </div>
         <div class="brand-text">
           <h1>TeleAsk</h1>
-          <span>Telegram Q&amp;A</span>
+          <span>Live Q&amp;A</span>
         </div>
       </div>
 
       <div class="header-actions">
-        <div class="karma-pill" title="Your karma">🔥 <span id="karmaVal">42</span></div>
+        <div class="karma-pill" title="Your karma">🔥 <span id="karmaVal">0</span></div>
+        <button class="icon-btn" id="refreshBtn" aria-label="Refresh feed" title="Refresh">&#8635;</button>
         <button class="icon-btn" id="searchToggle" aria-label="Search">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
         </button>
-        <button class="icon-btn avatar-btn" id="profileBtn" aria-label="Profile">T</button>
+        <button class="icon-btn avatar-btn" id="profileBtn" aria-label="Profile">G</button>
       </div>
     </header>
 
@@ -629,13 +317,14 @@
         <button class="sort-btn" data-sort="new">✨ New</button>
         <button class="sort-btn" data-sort="top">🏆 Top</button>
       </div>
-      <div class="count-label" id="countLabel">0 questions</div>
+      <div class="count-label" id="countLabel">Loading...</div>
     </div>
 
     <main class="feed" id="feed"></main>
   </div>
 
   <button class="fab" id="askBtn">+ Ask</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- Ask Modal -->
   <div class="overlay" id="askOverlay">
@@ -652,16 +341,14 @@
           <option value="t/Crypto">t/Crypto</option>
           <option value="t/SideHustle">t/SideHustle</option>
         </select>
-
         <label class="field-label" for="askTitle">Title</label>
         <input class="field" id="askTitle" type="text" maxlength="140" placeholder="What do you want to ask?" required />
-
         <label class="field-label" for="askBody">Details (optional)</label>
         <textarea class="field" id="askBody" maxlength="1000" placeholder="Add context so people can give better answers..."></textarea>
-
+        <div class="form-error" id="askError"></div>
         <div class="btn-row">
           <button type="button" class="btn btn-secondary" data-close="askOverlay">Cancel</button>
-          <button type="submit" class="btn btn-primary">Post question</button>
+          <button type="submit" class="btn btn-primary" id="askSubmitBtn">Post question</button>
         </div>
       </form>
     </div>
@@ -686,133 +373,146 @@
         <button class="close-btn" data-close="profileOverlay">&times;</button>
       </div>
       <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-num" id="statKarma">42</div>
-          <div class="stat-lbl">Karma</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-num" id="statPosts">0</div>
-          <div class="stat-lbl">Questions</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-num" id="statAnswers">0</div>
-          <div class="stat-lbl">Answers</div>
-        </div>
+        <div class="stat-box"><div class="stat-num" id="statKarma">0</div><div class="stat-lbl">Karma</div></div>
+        <div class="stat-box"><div class="stat-num" id="statPosts">0</div><div class="stat-lbl">Questions</div></div>
+        <div class="stat-box"><div class="stat-num" id="statAnswers">0</div><div class="stat-lbl">Answers</div></div>
       </div>
-      <p class="note">Posts are currently stored locally on this device. Connect a database later (like Supabase) so everyone shares one live feed.</p>
+      <p class="note">Connected to your live Supabase feed. Everyone who opens @TeleAsk_bot sees the same questions, answers, and upvotes.</p>
       <div class="btn-row">
-        <button class="btn btn-danger" id="clearDemoBtn">Clear demo posts</button>
-        <button class="btn btn-secondary" id="resetDemoBtn">Restore demo</button>
+        <button class="btn btn-primary" id="profileRefreshBtn">Refresh live feed</button>
+        <button class="btn btn-secondary" data-close="profileOverlay">Close</button>
       </div>
     </div>
   </div>
 
   <script>
     (function () {
-      const STORAGE_KEY = "teleask_state_v1";
+      const SUPABASE_URL = "https://zyjaotflloofciijklwn.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_uox-SGtiFXqndKkck3GPWQ_5-x5FrJ_";
+      const VOTES_KEY = "teleask_votes_v1";
       const TOPICS = ["All", "t/General", "t/Tech", "t/Crypto", "t/SideHustle"];
 
       const tg = window.Telegram && window.Telegram.WebApp;
       if (tg) {
-        try {
-          tg.ready();
-          tg.expand();
-        } catch (e) {}
+        try { tg.ready(); tg.expand(); } catch (e) {}
       }
 
       const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-      const currentHandle = tgUser
-        ? (tgUser.username ? "@" + tgUser.username : tgUser.first_name)
-        : "@you";
-      const avatarLetter = (currentHandle.replace(/^@/, "")[0] || "T").toUpperCase();
+      const rawHandle = tgUser
+        ? (tgUser.username ? "@" + tgUser.username : (tgUser.first_name || "Guest"))
+        : "@guest";
+      const currentHandle = rawHandle.slice(0, 64);
+      const avatarLetter = (currentHandle.replace(/^@/, "")[0] || "G").toUpperCase();
 
-      function defaultPosts() {
-        const now = Date.now();
-        return [
-          {
-            id: "demo-1",
-            topic: "t/Tech",
-            author: "@arjun_dev",
-            title: "Can you actually build a full Telegram Mini App using only AI?",
-            body: "I know basic concepts but I have never shipped a real app before. Is it realistic to build a working Mini App using just AI tools and free hosting?",
-            votes: 29,
-            userVote: 0,
-            solved: true,
-            demo: true,
-            createdAt: now - 38 * 60 * 1000,
-            answers: [
-              { id: "a1", author: "@priya_ux", text: "Yes—start with a single HTML file on GitHub Pages, connect @BotFather, and add a free database once people actually use it.", createdAt: now - 25 * 60 * 1000 },
-              { id: "a2", author: "@dev_kiran", text: "Keep v1 tiny: one core feature, clean mobile UI, and zero extra setup until you get feedback.", createdAt: now - 14 * 60 * 1000 }
-            ]
-          },
-          {
-            id: "demo-2",
-            topic: "t/SideHustle",
-            author: "@rohit_builds",
-            title: "How do you get your first 100 real users for a new Mini App without paying for ads?",
-            body: "I built a small utility bot and shared it with 3 friends, now I'm stuck. Where do you find early testers who actually leave feedback?",
-            votes: 41,
-            userVote: 0,
-            solved: false,
-            demo: true,
-            createdAt: now - 3 * 60 * 60 * 1000,
-            answers: [
-              { id: "a3", author: "@nikhil_tg", text: "Post helpful replies in niche Telegram groups (don't spam links) and invite people who have the exact problem your app solves.", createdAt: now - 2 * 60 * 60 * 1000 }
-            ]
-          },
-          {
-            id: "demo-3",
-            topic: "t/Crypto",
-            author: "@sats_learner",
-            title: "Best habit for stacking small amounts of Bitcoin safely as a beginner?",
-            body: "Trying to decide between keeping small balances on an exchange until they grow vs moving every purchase to self-custody immediately.",
-            votes: 18,
-            userVote: 0,
-            solved: false,
-            demo: true,
-            createdAt: now - 7 * 60 * 60 * 1000,
-            answers: [
-              { id: "a4", author: "@hodl_in", text: "Watch on-chain withdrawal fees. For tiny amounts, batching into larger withdrawals usually saves a lot compared to moving every small buy.", createdAt: now - 5 * 60 * 60 * 1000 }
-            ]
-          },
-          {
-            id: "demo-4",
-            topic: "t/General",
-            author: "@meera_k",
-            title: "What topics should TeleAsk add next?",
-            body: "Right now we have General, Tech, Crypto, and SideHustle. Drop suggestions for new t/ communities you would actually check daily.",
-            votes: 14,
-            userVote: 0,
-            solved: false,
-            demo: true,
-            createdAt: now - 12 * 60 * 60 * 1000,
-            answers: []
-          }
-        ];
-      }
-
-      function loadState() {
+      function loadVotes() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.posts)) return parsed;
-          }
-        } catch (e) {}
-        return { karma: 42, posts: defaultPosts() };
+          const parsed = JSON.parse(localStorage.getItem(VOTES_KEY) || "{}");
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (e) {
+          return {};
+        }
       }
 
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {}
+      function saveVotes() {
+        try { localStorage.setItem(VOTES_KEY, JSON.stringify(userVotes)); } catch (e) {}
       }
 
-      let state = loadState();
+      let userVotes = loadVotes();
+      let posts = [];
+      let isLoading = true;
+      let errorMsg = "";
       let activeTopic = "All";
       let activeSort = "hot";
       let searchQuery = "";
       let activeThreadId = null;
+      const inFlightVotes = new Set();
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+      }
+
+      async function sbFetch(path, options) {
+        const opts = options || {};
+        const headers = Object.assign({ apikey: SUPABASE_KEY }, opts.headers || {});
+        const res = await fetch(SUPABASE_URL + path, {
+          method: opts.method || "GET",
+          headers: headers,
+          body: opts.body
+        });
+        if (!res.ok) {
+          let msg = "Request failed (" + res.status + ")";
+          try {
+            const errData = await res.json();
+            if (errData && (errData.message || errData.hint)) msg = errData.message || errData.hint;
+          } catch (e) {}
+          throw new Error(msg);
+        }
+        const text = await res.text();
+        return text ? JSON.parse(text) : null;
+      }
+
+      function normalizeAnswer(a) {
+        return {
+          id: a.id,
+          post_id: a.post_id,
+          author: a.author,
+          text: a.text,
+          createdAt: Date.parse(a.created_at) || Date.now()
+        };
+      }
+
+      function normalizePost(p) {
+        const answers = Array.isArray(p.answers) ? p.answers.map(normalizeAnswer) : [];
+        answers.sort(function (a, b) { return a.createdAt - b.createdAt; });
+        return {
+          id: p.id,
+          topic: p.topic,
+          author: p.author,
+          title: p.title,
+          body: p.body || "",
+          votes: Number(p.votes) || 0,
+          userVote: Number(userVotes[p.id]) || 0,
+          solved: Boolean(p.solved),
+          createdAt: Date.parse(p.created_at) || Date.now(),
+          answers: answers
+        };
+      }
+
+      function getMyStats() {
+        const myPosts = posts.filter(function (p) { return p.author === currentHandle; });
+        const myAnswers = posts.reduce(function (sum, p) {
+          return sum + p.answers.filter(function (a) { return a.author === currentHandle; }).length;
+        }, 0);
+        const karma = myPosts.reduce(function (sum, p) {
+          return sum + Math.max(0, p.votes);
+        }, 0) + myAnswers * 5;
+        return { posts: myPosts.length, answers: myAnswers, karma: karma };
+      }
+
+      async function loadPosts(showDoneToast) {
+        isLoading = true;
+        errorMsg = "";
+        document.getElementById("refreshBtn").disabled = true;
+        renderFeed();
+        try {
+          const rows = await sbFetch(
+            "/rest/v1/posts?select=id,topic,author,title,body,votes,solved,created_at,answers(id,post_id,author,text,created_at)&order=created_at.desc&limit=100"
+          );
+          posts = Array.isArray(rows) ? rows.map(normalizePost) : [];
+          if (showDoneToast) showToast("Feed updated");
+        } catch (err) {
+          errorMsg = err.message || "Could not load questions from Supabase.";
+        } finally {
+          isLoading = false;
+          document.getElementById("refreshBtn").disabled = false;
+          renderFeed();
+        }
+      }
 
       function escapeHtml(str) {
         return String(str || "")
@@ -830,59 +530,68 @@
         if (mins < 60) return mins + "m ago";
         const hrs = Math.floor(mins / 60);
         if (hrs < 24) return hrs + "h ago";
-        const days = Math.floor(hrs / 24);
-        return days + "d ago";
+        return Math.floor(hrs / 24) + "d ago";
       }
 
       function getFilteredPosts() {
         const q = searchQuery.trim().toLowerCase();
-        const list = state.posts.filter(function (p) {
+        const list = posts.filter(function (p) {
           if (activeTopic !== "All" && p.topic !== activeTopic) return false;
           if (!q) return true;
           return (
             p.title.toLowerCase().includes(q) ||
-            (p.body || "").toLowerCase().includes(q) ||
+            p.body.toLowerCase().includes(q) ||
             p.topic.toLowerCase().includes(q) ||
             p.author.toLowerCase().includes(q)
           );
         });
-
         list.sort(function (a, b) {
           if (activeSort === "new") return b.createdAt - a.createdAt;
           if (activeSort === "top") return b.votes - a.votes;
           const ageA = (Date.now() - a.createdAt) / 3600000;
           const ageB = (Date.now() - b.createdAt) / 3600000;
-          const scoreA = a.votes / Math.pow(ageA + 2, 1.3);
-          const scoreB = b.votes / Math.pow(ageB + 2, 1.3);
-          return scoreB - scoreA;
+          return (b.votes / Math.pow(ageB + 2, 1.3)) - (a.votes / Math.pow(ageA + 2, 1.3));
         });
-
         return list;
       }
 
       function renderTopics() {
-        const bar = document.getElementById("topicsBar");
-        bar.innerHTML = TOPICS.map(function (t) {
+        document.getElementById("topicsBar").innerHTML = TOPICS.map(function (t) {
           const cls = t === activeTopic ? "topic-pill active" : "topic-pill";
           return '<button class="' + cls + '" data-topic="' + escapeHtml(t) + '">' + escapeHtml(t) + "</button>";
         }).join("");
       }
 
       function renderFeed() {
-        document.getElementById("karmaVal").textContent = state.karma;
+        document.getElementById("karmaVal").textContent = getMyStats().karma;
         document.getElementById("profileBtn").textContent = avatarLetter;
 
-        const posts = getFilteredPosts();
-        document.getElementById("countLabel").textContent =
-          posts.length + (posts.length === 1 ? " question" : " questions");
-
         const feed = document.getElementById("feed");
-        if (!posts.length) {
-          feed.innerHTML = '<div class="empty">No questions here yet. Tap <strong>+ Ask</strong> to start the conversation.</div>';
+        if (isLoading && !posts.length) {
+          document.getElementById("countLabel").textContent = "Loading...";
+          feed.innerHTML = '<div class="empty">Loading live questions...</div>';
+          return;
+        }
+        if (errorMsg) {
+          document.getElementById("countLabel").textContent = "Offline";
+          feed.innerHTML =
+            '<div class="error-box">' +
+              "<p>" + escapeHtml(errorMsg) + "</p>" +
+              '<div class="btn-row" style="margin-top:10px;"><button class="btn btn-primary" id="retryBtn">Retry</button></div>' +
+            "</div>";
           return;
         }
 
-        feed.innerHTML = posts.map(function (p) {
+        const filtered = getFilteredPosts();
+        document.getElementById("countLabel").textContent =
+          filtered.length + (filtered.length === 1 ? " question" : " questions");
+
+        if (!filtered.length) {
+          feed.innerHTML = '<div class="empty">No questions here yet. Tap <strong>+ Ask</strong> to post the first one!</div>';
+          return;
+        }
+
+        feed.innerHTML = filtered.map(function (p) {
           const upCls = p.userVote === 1 ? "vote-btn up active" : "vote-btn up";
           const dnCls = p.userVote === -1 ? "vote-btn down active" : "vote-btn down";
           const solvedHtml = p.solved ? '<span class="solved-badge">✓ Solved</span>' : "";
@@ -909,16 +618,23 @@
         }).join("");
       }
 
+      function updateThreadVoteUI(post) {
+        const upBtn = document.querySelector('#threadContent [data-tvote="1"]');
+        const dnBtn = document.querySelector('#threadContent [data-tvote="-1"]');
+        const scoreEl = document.querySelector("#threadContent .vote-score");
+        if (upBtn) upBtn.classList.toggle("active", post.userVote === 1);
+        if (dnBtn) dnBtn.classList.toggle("active", post.userVote === -1);
+        if (scoreEl) scoreEl.textContent = post.votes;
+      }
+
       function renderThread(id) {
-        const post = state.posts.find(function (p) { return p.id === id; });
+        const post = posts.find(function (p) { return p.id === id; });
         if (!post) return;
         activeThreadId = id;
         document.getElementById("threadTopic").textContent = post.topic;
 
         const upCls = post.userVote === 1 ? "vote-btn up active" : "vote-btn up";
         const dnCls = post.userVote === -1 ? "vote-btn down active" : "vote-btn down";
-        const canToggleSolved = post.author === currentHandle;
-
         const answersHtml = post.answers.length
           ? post.answers.map(function (a) {
               return (
@@ -931,7 +647,7 @@
           : '<p class="note">No answers yet. Be the first to help!</p>';
 
         document.getElementById("threadContent").innerHTML =
-          '<h2 style="font-size:17px;line-height:1.35;margin-bottom:4px;">' + escapeHtml(post.title) + "</h2>" +
+          '<h2 style="font-size:17px;line-height:1.35;margin-bottom:4px;word-break:break-word;">' + escapeHtml(post.title) + "</h2>" +
           '<div class="card-meta" style="margin-bottom:8px;">' +
             '<span class="author">' + escapeHtml(post.author) + "</span>" +
             '<span class="time">' + timeAgo(post.createdAt) + "</span>" +
@@ -944,71 +660,100 @@
               '<button class="' + dnCls + '" data-tvote="-1" aria-label="Downvote">v</button>' +
             "</div>" +
             (post.solved ? '<span class="solved-badge">✓ Solved</span>' : "") +
-            (canToggleSolved
-              ? '<button class="btn btn-secondary" style="flex:none;padding:6px 11px;font-size:12px;" id="toggleSolvedBtn">' +
-                  (post.solved ? "Mark unsolved" : "Mark solved") +
-                "</button>"
-              : "") +
           "</div>" +
           '<div class="answers-title">Answers (' + post.answers.length + ")</div>" +
           answersHtml +
           '<form id="answerForm" style="margin-top:12px;">' +
             '<textarea class="field" id="answerInput" placeholder="Write your answer..." required maxlength="800" style="min-height:74px;"></textarea>' +
+            '<div class="form-error" id="answerError"></div>' +
             '<div class="btn-row" style="margin-top:10px;">' +
-              '<button type="submit" class="btn btn-primary">Post answer</button>' +
+              '<button type="submit" class="btn btn-primary" id="answerSubmitBtn">Post answer</button>' +
             "</div>" +
           "</form>";
 
-        const solvedBtn = document.getElementById("toggleSolvedBtn");
-        if (solvedBtn) {
-          solvedBtn.addEventListener("click", function () {
-            post.solved = !post.solved;
-            saveState();
-            renderFeed();
-            renderThread(id);
-          });
-        }
-
-        document.getElementById("answerForm").addEventListener("submit", function (ev) {
+        document.getElementById("answerForm").addEventListener("submit", async function (ev) {
           ev.preventDefault();
-          const txt = document.getElementById("answerInput").value.trim();
+          const input = document.getElementById("answerInput");
+          const btn = document.getElementById("answerSubmitBtn");
+          const errBox = document.getElementById("answerError");
+          const txt = input.value.trim();
           if (!txt) return;
-          post.answers.push({
-            id: "ans-" + Date.now(),
-            author: currentHandle,
-            text: txt,
-            createdAt: Date.now()
-          });
-          state.karma += 10;
-          saveState();
-          renderFeed();
-          renderThread(id);
+
+          errBox.classList.remove("show");
+          btn.disabled = true;
+          btn.textContent = "Posting...";
+          try {
+            const rows = await sbFetch("/rest/v1/answers", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+              body: JSON.stringify({ post_id: post.id, author: currentHandle, text: txt })
+            });
+            const inserted = Array.isArray(rows) ? rows[0] : rows;
+            post.answers.push(
+              inserted
+                ? normalizeAnswer(inserted)
+                : { id: "tmp-" + Date.now(), post_id: post.id, author: currentHandle, text: txt, createdAt: Date.now() }
+            );
+            renderFeed();
+            renderThread(post.id);
+            showToast("Answer posted!");
+          } catch (err) {
+            errBox.textContent = err.message || "Could not post answer.";
+            errBox.classList.add("show");
+            btn.disabled = false;
+            btn.textContent = "Post answer";
+          }
         });
 
         openModal("threadOverlay");
       }
 
-      function applyVote(postId, dir) {
-        const post = state.posts.find(function (p) { return p.id === postId; });
+      async function applyVote(postId, dir) {
+        if (inFlightVotes.has(postId)) return;
+        const post = posts.find(function (p) { return p.id === postId; });
         if (!post) return;
+
         const prev = post.userVote || 0;
         const next = prev === dir ? 0 : dir;
-        post.votes += next - prev;
+        const delta = next - prev;
+        if (delta === 0) return;
+
+        inFlightVotes.add(postId);
+        const oldVotes = post.votes;
+        post.votes += delta;
         post.userVote = next;
-        saveState();
         renderFeed();
+        if (activeThreadId === postId) updateThreadVoteUI(post);
+
+        try {
+          const newVotes = await sbFetch("/rest/v1/rpc/vote_post", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ target_id: postId, delta: delta })
+          });
+          if (typeof newVotes === "number") post.votes = newVotes;
+          if (next === 0) delete userVotes[postId];
+          else userVotes[postId] = next;
+          saveVotes();
+          renderFeed();
+          if (activeThreadId === postId) updateThreadVoteUI(post);
+        } catch (err) {
+          post.votes = oldVotes;
+          post.userVote = prev;
+          renderFeed();
+          if (activeThreadId === postId) updateThreadVoteUI(post);
+          showToast(err.message || "Vote failed");
+        } finally {
+          inFlightVotes.delete(postId);
+        }
       }
 
-      function openModal(id) {
-        document.getElementById(id).classList.add("open");
-      }
-
+      function openModal(id) { document.getElementById(id).classList.add("open"); }
       function closeModal(id) {
         document.getElementById(id).classList.remove("open");
         if (id === "threadOverlay") activeThreadId = null;
       }
 
-      // Events
       document.getElementById("topicsBar").addEventListener("click", function (e) {
         const btn = e.target.closest("[data-topic]");
         if (!btn) return;
@@ -1027,12 +772,17 @@
         renderFeed();
       });
 
+      document.getElementById("refreshBtn").addEventListener("click", function () { loadPosts(true); });
+      document.getElementById("profileRefreshBtn").addEventListener("click", function () {
+        closeModal("profileOverlay");
+        loadPosts(true);
+      });
+
       document.getElementById("searchToggle").addEventListener("click", function () {
         const wrap = document.getElementById("searchWrap");
         wrap.classList.toggle("open");
-        if (wrap.classList.contains("open")) {
-          document.getElementById("searchInput").focus();
-        } else {
+        if (wrap.classList.contains("open")) document.getElementById("searchInput").focus();
+        else {
           searchQuery = "";
           document.getElementById("searchInput").value = "";
           renderFeed();
@@ -1045,6 +795,7 @@
       });
 
       document.getElementById("feed").addEventListener("click", function (e) {
+        if (e.target.closest("#retryBtn")) { loadPosts(false); return; }
         const vbtn = e.target.closest("[data-vote]");
         if (vbtn) {
           e.stopPropagation();
@@ -1057,89 +808,83 @@
 
       document.getElementById("threadContent").addEventListener("click", function (e) {
         const tv = e.target.closest("[data-tvote]");
-        if (!tv || !activeThreadId) return;
-        applyVote(activeThreadId, Number(tv.getAttribute("data-tvote")));
-        renderThread(activeThreadId);
+        if (tv && activeThreadId) applyVote(activeThreadId, Number(tv.getAttribute("data-tvote")));
       });
 
       document.getElementById("askBtn").addEventListener("click", function () {
+        document.getElementById("askError").classList.remove("show");
         openModal("askOverlay");
       });
 
-      document.getElementById("askForm").addEventListener("submit", function (e) {
+      document.getElementById("askForm").addEventListener("submit", async function (e) {
         e.preventDefault();
         const title = document.getElementById("askTitle").value.trim();
         const body = document.getElementById("askBody").value.trim();
         const topic = document.getElementById("askTopic").value;
+        const btn = document.getElementById("askSubmitBtn");
+        const errBox = document.getElementById("askError");
         if (!title) return;
 
-        state.posts.unshift({
-          id: "post-" + Date.now(),
-          topic: topic,
-          author: currentHandle,
-          title: title,
-          body: body,
-          votes: 1,
-          userVote: 1,
-          solved: false,
-          demo: false,
-          createdAt: Date.now(),
-          answers: []
-        });
-        state.karma += 5;
-        saveState();
-        document.getElementById("askForm").reset();
-        activeTopic = "All";
-        activeSort = "new";
-        document.querySelectorAll(".sort-btn").forEach(function (el) {
-          el.classList.toggle("active", el.getAttribute("data-sort") === "new");
-        });
-        renderTopics();
-        renderFeed();
-        closeModal("askOverlay");
+        errBox.classList.remove("show");
+        btn.disabled = true;
+        btn.textContent = "Posting...";
+        try {
+          const rows = await sbFetch("/rest/v1/posts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+            body: JSON.stringify({
+              topic: topic,
+              author: currentHandle,
+              title: title,
+              body: body,
+              votes: 1,
+              solved: false
+            })
+          });
+          const inserted = Array.isArray(rows) ? rows[0] : rows;
+          if (inserted && inserted.id) {
+            userVotes[inserted.id] = 1;
+            saveVotes();
+            posts.unshift(normalizePost(Object.assign({ answers: [] }, inserted)));
+          }
+          document.getElementById("askForm").reset();
+          activeTopic = "All";
+          activeSort = "new";
+          document.querySelectorAll(".sort-btn").forEach(function (el) {
+            el.classList.toggle("active", el.getAttribute("data-sort") === "new");
+          });
+          renderTopics();
+          renderFeed();
+          closeModal("askOverlay");
+          showToast("Question posted!");
+        } catch (err) {
+          errBox.textContent = err.message || "Could not post question.";
+          errBox.classList.add("show");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Post question";
+        }
       });
 
       document.getElementById("profileBtn").addEventListener("click", function () {
-        const myPosts = state.posts.filter(function (p) { return p.author === currentHandle; }).length;
-        const myAnswers = state.posts.reduce(function (sum, p) {
-          return sum + p.answers.filter(function (a) { return a.author === currentHandle; }).length;
-        }, 0);
+        const s = getMyStats();
         document.getElementById("profileHandle").textContent = currentHandle;
-        document.getElementById("statKarma").textContent = state.karma;
-        document.getElementById("statPosts").textContent = myPosts;
-        document.getElementById("statAnswers").textContent = myAnswers;
+        document.getElementById("statKarma").textContent = s.karma;
+        document.getElementById("statPosts").textContent = s.posts;
+        document.getElementById("statAnswers").textContent = s.answers;
         openModal("profileOverlay");
       });
 
-      document.getElementById("clearDemoBtn").addEventListener("click", function () {
-        state.posts = state.posts.filter(function (p) { return !p.demo; });
-        saveState();
-        renderFeed();
-        closeModal("profileOverlay");
-      });
-
-      document.getElementById("resetDemoBtn").addEventListener("click", function () {
-        const customPosts = state.posts.filter(function (p) { return !p.demo; });
-        state.posts = customPosts.concat(defaultPosts());
-        saveState();
-        renderFeed();
-        closeModal("profileOverlay");
-      });
-
       document.querySelectorAll("[data-close]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          closeModal(btn.getAttribute("data-close"));
-        });
+        btn.addEventListener("click", function () { closeModal(btn.getAttribute("data-close")); });
       });
 
       document.querySelectorAll(".overlay").forEach(function (ov) {
-        ov.addEventListener("click", function (e) {
-          if (e.target === ov) closeModal(ov.id);
-        });
+        ov.addEventListener("click", function (e) { if (e.target === ov) closeModal(ov.id); });
       });
 
       renderTopics();
-      renderFeed();
+      loadPosts(false);
     })();
   </script>
 </body>
