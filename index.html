@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>TeleAsk — Telegram Q&A</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #131c2e;
+      --surface-2: #1c273d;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #2ea6ff;
+      --accent-dark: #1d8fe1;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.15);
+      --orange: #f59e0b;
+      --orange-bg: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px 14px calc(92px + env(safe-area-inset-bottom));
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 0 12px;
+      position: sticky;
+      top: 0;
+      background: rgba(11, 18, 32, 0.94);
+      backdrop-filter: blur(10px);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #1d8fe1);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(46, 166, 255, 0.3);
+    }
+
+    .brand-text h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .karma-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--orange-bg);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .avatar-btn {
+      background: #1e3a5f;
+      color: #93c5fd;
+      border-color: rgba(147, 197, 253, 0.3);
+    }
+
+    /* Search */
+    .search-wrap {
+      display: none;
+      margin-bottom: 10px;
+    }
+
+    .search-wrap.open {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Topics */
+    .topics {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 0 10px;
+      scrollbar-width: none;
+    }
+
+    .topics::-webkit-scrollbar {
+      display: none;
+    }
+
+    .topic-pill {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .topic-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Sort bar */
+    .sort-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .sort-tabs {
+      display: flex;
+      gap: 4px;
+    }
+
+    .sort-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sort-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .count-label {
+      font-size: 12px;
+      color: var(--muted);
+      padding-right: 4px;
+      white-space: nowrap;
+    }
+
+    /* Post Cards */
+    .feed {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .card:hover {
+      border-color: rgba(46, 166, 255, 0.38);
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .author {
+      color: var(--muted);
+    }
+
+    .time {
+      color: #64748b;
+      margin-left: auto;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    .card-body {
+      font-size: 13.5px;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vote-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .vote-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .vote-btn.up.active {
+      color: var(--orange);
+    }
+
+    .vote-btn.down.active {
+      color: var(--accent);
+    }
+
+    .vote-score {
+      font-size: 12.5px;
+      font-weight: 700;
+      min-width: 20px;
+      text-align: center;
+      color: var(--text);
+    }
+
+    .solved-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--green-bg);
+      color: #4ade80;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .reply-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-left: auto;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      font-size: 14px;
+    }
+
+    /* Floating Ask button */
+    .fab {
+      position: fixed;
+      right: max(18px, calc(50% - 302px));
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      background: linear-gradient(135deg, #38bdf8, #1d8fe1);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 8px 24px rgba(29, 143, 225, 0.45);
+      cursor: pointer;
+      z-index: 30;
+    }
+
+    .fab:active {
+      transform: scale(0.96);
+    }
+
+    /* Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .overlay.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 88vh;
+      background: #101827;
+      border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .sheet-header h2 {
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+      margin-top: 12px;
+    }
+
+    input.field, select.field, textarea.field {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input.field:focus, select.field:focus, textarea.field:focus {
+      border-color: var(--accent);
+    }
+
+    textarea.field {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    /* Thread */
+    .thread-body {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin: 8px 0 14px;
+      white-space: pre-wrap;
+    }
+
+    .answers-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 16px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .answer-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+    }
+
+    .answer-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .answer-text {
+      font-size: 13.5px;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    .inline-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>TeleAsk</h1>
+          <span>Telegram Q&amp;A</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="karma-pill" title="Your karma">🔥 <span id="karmaVal">42</span></div>
+        <button class="icon-btn" id="searchToggle" aria-label="Search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <button class="icon-btn avatar-btn" id="profileBtn" aria-label="Profile">T</button>
+      </div>
+    </header>
+
+    <div class="search-wrap" id="searchWrap">
+      <input class="search-input" id="searchInput" type="search" placeholder="Search questions or topics..." />
+    </div>
+
+    <nav class="topics" id="topicsBar" aria-label="Communities"></nav>
+
+    <div class="sort-bar">
+      <div class="sort-tabs" id="sortTabs">
+        <button class="sort-btn active" data-sort="hot">🔥 Hot</button>
+        <button class="sort-btn" data-sort="new">✨ New</button>
+        <button class="sort-btn" data-sort="top">🏆 Top</button>
+      </div>
+      <div class="count-label" id="countLabel">0 questions</div>
+    </div>
+
+    <main class="feed" id="feed"></main>
+  </div>
+
+  <button class="fab" id="askBtn">+ Ask</button>
+
+  <!-- Ask Modal -->
+  <div class="overlay" id="askOverlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Ask a question">
+      <div class="sheet-header">
+        <h2>Ask a question</h2>
+        <button class="close-btn" data-close="askOverlay">&times;</button>
+      </div>
+      <form id="askForm">
+        <label class="field-label" for="askTopic">Community</label>
+        <select class="field" id="askTopic">
+          <option value="t/General">t/General</option>
+          <option value="t/Tech">t/Tech</option>
+          <option value="t/Crypto">t/Crypto</option>
+          <option value="t/SideHustle">t/SideHustle</option>
+        </select>
+
+        <label class="field-label" for="askTitle">Title</label>
+        <input class="field" id="askTitle" type="text" maxlength="140" placeholder="What do you want to ask?" required />
+
+        <label class="field-label" for="askBody">Details (optional)</label>
+        <textarea class="field" id="askBody" maxlength="1000" placeholder="Add context so people can give better answers..."></textarea>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" data-close="askOverlay">Cancel</button>
+          <button type="submit" class="btn btn-primary">Post question</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Thread Modal -->
+  <div class="overlay" id="threadOverlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Question thread">
+      <div class="sheet-header">
+        <span class="tag" id="threadTopic"></span>
+        <button class="close-btn" data-close="threadOverlay">&times;</button>
+      </div>
+      <div id="threadContent"></div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div class="overlay" id="profileOverlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Your profile">
+      <div class="sheet-header">
+        <h2 id="profileHandle">@guest</h2>
+        <button class="close-btn" data-close="profileOverlay">&times;</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="statKarma">42</div>
+          <div class="stat-lbl">Karma</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statPosts">0</div>
+          <div class="stat-lbl">Questions</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statAnswers">0</div>
+          <div class="stat-lbl">Answers</div>
+        </div>
+      </div>
+      <p class="note">Posts are currently stored locally on this device. Connect a database later (like Supabase) so everyone shares one live feed.</p>
+      <div class="btn-row">
+        <button class="btn btn-danger" id="clearDemoBtn">Clear demo posts</button>
+        <button class="btn btn-secondary" id="resetDemoBtn">Restore demo</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "teleask_state_v1";
+      const TOPICS = ["All", "t/General", "t/Tech", "t/Crypto", "t/SideHustle"];
+
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+        } catch (e) {}
+      }
+
+      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      const currentHandle = tgUser
+        ? (tgUser.username ? "@" + tgUser.username : tgUser.first_name)
+        : "@you";
+      const avatarLetter = (currentHandle.replace(/^@/, "")[0] || "T").toUpperCase();
+
+      function defaultPosts() {
+        const now = Date.now();
+        return [
+          {
+            id: "demo-1",
+            topic: "t/Tech",
+            author: "@arjun_dev",
+            title: "Can you actually build a full Telegram Mini App using only AI?",
+            body: "I know basic concepts but I have never shipped a real app before. Is it realistic to build a working Mini App using just AI tools and free hosting?",
+            votes: 29,
+            userVote: 0,
+            solved: true,
+            demo: true,
+            createdAt: now - 38 * 60 * 1000,
+            answers: [
+              { id: "a1", author: "@priya_ux", text: "Yes—start with a single HTML file on GitHub Pages, connect @BotFather, and add a free database once people actually use it.", createdAt: now - 25 * 60 * 1000 },
+              { id: "a2", author: "@dev_kiran", text: "Keep v1 tiny: one core feature, clean mobile UI, and zero extra setup until you get feedback.", createdAt: now - 14 * 60 * 1000 }
+            ]
+          },
+          {
+            id: "demo-2",
+            topic: "t/SideHustle",
+            author: "@rohit_builds",
+            title: "How do you get your first 100 real users for a new Mini App without paying for ads?",
+            body: "I built a small utility bot and shared it with 3 friends, now I'm stuck. Where do you find early testers who actually leave feedback?",
+            votes: 41,
+            userVote: 0,
+            solved: false,
+            demo: true,
+            createdAt: now - 3 * 60 * 60 * 1000,
+            answers: [
+              { id: "a3", author: "@nikhil_tg", text: "Post helpful replies in niche Telegram groups (don't spam links) and invite people who have the exact problem your app solves.", createdAt: now - 2 * 60 * 60 * 1000 }
+            ]
+          },
+          {
+            id: "demo-3",
+            topic: "t/Crypto",
+            author: "@sats_learner",
+            title: "Best habit for stacking small amounts of Bitcoin safely as a beginner?",
+            body: "Trying to decide between keeping small balances on an exchange until they grow vs moving every purchase to self-custody immediately.",
+            votes: 18,
+            userVote: 0,
+            solved: false,
+            demo: true,
+            createdAt: now - 7 * 60 * 60 * 1000,
+            answers: [
+              { id: "a4", author: "@hodl_in", text: "Watch on-chain withdrawal fees. For tiny amounts, batching into larger withdrawals usually saves a lot compared to moving every small buy.", createdAt: now - 5 * 60 * 60 * 1000 }
+            ]
+          },
+          {
+            id: "demo-4",
+            topic: "t/General",
+            author: "@meera_k",
+            title: "What topics should TeleAsk add next?",
+            body: "Right now we have General, Tech, Crypto, and SideHustle. Drop suggestions for new t/ communities you would actually check daily.",
+            votes: 14,
+            userVote: 0,
+            solved: false,
+            demo: true,
+            createdAt: now - 12 * 60 * 60 * 1000,
+            answers: []
+          }
+        ];
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.posts)) return parsed;
+          }
+        } catch (e) {}
+        return { karma: 42, posts: defaultPosts() };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      let state = loadState();
+      let activeTopic = "All";
+      let activeSort = "hot";
+      let searchQuery = "";
+      let activeThreadId = null;
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function timeAgo(ts) {
+        const diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+        if (diff < 60) return "just now";
+        const mins = Math.floor(diff / 60);
+        if (mins < 60) return mins + "m ago";
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return hrs + "h ago";
+        const days = Math.floor(hrs / 24);
+        return days + "d ago";
+      }
+
+      function getFilteredPosts() {
+        const q = searchQuery.trim().toLowerCase();
+        const list = state.posts.filter(function (p) {
+          if (activeTopic !== "All" && p.topic !== activeTopic) return false;
+          if (!q) return true;
+          return (
+            p.title.toLowerCase().includes(q) ||
+            (p.body || "").toLowerCase().includes(q) ||
+            p.topic.toLowerCase().includes(q) ||
+            p.author.toLowerCase().includes(q)
+          );
